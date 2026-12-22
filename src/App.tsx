@@ -1,3 +1,4 @@
+import { seoHead } from './lib/seo'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MainLayout } from './components/layout/MainLayout'
@@ -29,10 +30,6 @@ function resolveRoute(pathname: string): RouteState {
       ? `/projects/${projectId}`
       : `/${route}`
   return { locale, route, projectId, pathname: `/${locale}${routePath}` }
-}
-
-function setMeta(selector: string, content: string) {
-  document.querySelector<HTMLMetaElement>(selector)?.setAttribute('content', content)
 }
 
 function RouteWipe({ stage, locale }: { stage: WipeStage; locale: Locale }) {
@@ -91,22 +88,9 @@ export function App() {
   }, [reduceMotion])
 
   useEffect(() => {
-    const es = route.locale === 'es'
     document.documentElement.lang = route.locale
-    const title = `Juan Carlos Ochoa — ${es ? 'Desarrollador de Software' : 'Software Developer'} | Beyond the Interface`
-    const description = es
-      ? 'Portafolio de Juan Carlos Ochoa: desarrollo de software, interfaces web, sistemas internos y soluciones basadas en datos.'
-      : 'Juan Carlos Ochoa’s portfolio: software development, web interfaces, internal systems, and data-informed solutions.'
-    const siteUrl = import.meta.env.VITE_SITE_URL?.replace(/\/$/, '') || window.location.origin
-    document.title = title
-    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
-    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical) }
-    canonical.href = `${siteUrl}${route.pathname}`
-    setMeta('meta[name="description"]', description)
-    setMeta('meta[property="og:title"]', title)
-    setMeta('meta[property="og:description"]', description)
-    setMeta('meta[property="og:url"]', `${siteUrl}${route.pathname}`)
-    setMeta('meta[property="og:locale"]', es ? 'es_HN' : 'en_US')
+    document.head.querySelectorAll('[data-seo]').forEach(tag => tag.remove())
+    document.head.insertAdjacentHTML('beforeend', seoHead(route.locale, route.pathname))
   }, [route])
 
   const transitionTo = useCallback((href: string, pushHistory = true) => {

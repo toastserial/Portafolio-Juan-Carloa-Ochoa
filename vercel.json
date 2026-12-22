@@ -1,10 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "porfolio-juan-ochoa.vercel.app" }],
+      "destination": "https://j8ag.dev/:path*",
+      "permanent": true
+    },
+    { "source": "/", "destination": "/es", "permanent": true },
+    { "source": "/:section(about|projects|contact)", "destination": "/es/:section", "permanent": true },
+    { "source": "/projects/:id", "destination": "/es/projects/:id", "permanent": true }
   ],
   "headers": [
     {
