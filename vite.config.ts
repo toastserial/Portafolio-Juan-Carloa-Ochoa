@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import tailwindcss from '@tailwindcss/vite'
@@ -23,6 +24,21 @@ function seoFiles(): Plugin {
         const index = bundle['index.html']
         if (index?.type !== 'asset' || typeof index.source !== 'string' || !index.source.includes('<!-- seo -->')) {
           this.error('Missing SEO placeholder in index.html')
+        }
+        // Keep legacy internal screenshots and the obsolete CV out of deployments.
+        const reviewed = [
+          'preview/project-autolote.png', 'preview/Porfolioview.png',
+          'resume/Juan_Ochoa_CV_ES.pdf', 'resume/Juan_Ochoa_CV_EN.pdf',
+        ]
+        for (const folder of ['fonts', 'icons', 'illustrations', 'images', 'models', 'sounds', 'videos']) {
+          for (const file of readdirSync('public/' + folder, { recursive: true, withFileTypes: true })) {
+            if (file.isFile() && /\.(woff2|otf|svg|png|webp|jpg|glb|mp3|mp4)$/i.test(file.name)) {
+              reviewed.push((file.parentPath + '/' + file.name).replaceAll('\\', '/').slice(7))
+            }
+          }
+        }
+        for (const fileName of reviewed) {
+          this.emitFile({ type: 'asset', fileName, source: readFileSync('public/' + fileName) })
         }
         const template = index.source
         index.source = render(template, '/')
@@ -50,4 +66,4 @@ ${urls.join('\n')}
   }
 }
 
-export default defineConfig({ plugins: [react(), tailwindcss(), seoFiles()] })
+export default defineConfig({ build: { copyPublicDir: false }, plugins: [react(), tailwindcss(), seoFiles()] })

@@ -1,3 +1,4 @@
+import { resume } from '../../lib/resume'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   BriefcaseBusiness,
@@ -69,13 +70,13 @@ export function CommandPalette({ locale }: { locale: Locale }) {
     },
     {
       id: 'cv',
-      label: es ? 'Descargar CV' : 'Download résumé',
+      label: resume(locale).label,
       keywords: 'cv resume curriculum download descargar',
       icon: Download,
       run: () => {
         const link = document.createElement('a')
-        link.href = '/cv-juan-ochoa.pdf'
-        link.download = ''
+        link.href = resume(locale).href
+        link.download = resume(locale).download
         link.click()
       },
     },
@@ -86,11 +87,11 @@ export function CommandPalette({ locale }: { locale: Locale }) {
       icon: Languages,
       run: () => {
         const next = es ? 'en' : 'es'
-        window.history.pushState({}, '', `/${next}${window.location.hash}`)
+        window.history.pushState({}, '', `/${next}${window.location.pathname.slice(3)}${window.location.hash}`)
         window.dispatchEvent(new PopStateEvent('popstate'))
       },
     },
-  ], [es])
+  ], [es, locale])
 
   const filtered = commands.filter((command) =>
     `${command.label} ${command.keywords}`.toLowerCase().includes(query.toLowerCase()),

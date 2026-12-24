@@ -23,7 +23,9 @@ interface ProjectSlide {
 const projectSlideOrder = [
   { organization: { es: 'Universidad Cat\u00f3lica de Honduras', en: 'Catholic University of Honduras' }, projectIds: ['autolote', 'commerce-concept'] },
   { organization: { es: 'Aeropuerto Internacional Palmerola', en: 'Palmerola International Airport' }, projectIds: ['cendo', 'skycontrol'] },
-  { organization: { es: 'Life Couriers', en: 'Life Couriers' }, projectIds: ['multilingual-invoice-automation', 'radiopharma', 'power-bi-operational-dashboards'] },
+  { organization: { es: 'Life Couriers', en: 'Life Couriers' }, projectIds: ['multilingual-invoice-automation', 'radiopharma', 'power-bi-operational-dashboards', 'cargo-3d', 'logistics-planning', 'project-coordination', 'logistics-analytics', 'corporate-access', 'fuel-monitoring', 'workspace-inventory'] },
+  { organization: { es: 'Proyecto destacado', en: 'Selected project' }, projectIds: ['inventory-pos'] },
+  { organization: { es: 'Proyecto personal', en: 'Personal project' }, projectIds: ['portfolio'] },
 ] satisfies Array<{ organization: Record<Locale, string>; projectIds: string[] }>
 
 function ProjectArtwork({ isPlaying, onPlaying, project, showPoster }: { isPlaying: boolean; onPlaying?: () => void; project: Project; showPoster?: boolean }) {
@@ -95,7 +97,7 @@ function ProjectMediaLayer({ isBase, isNext, isPlaying, progress, project, reduc
       aria-hidden="true"
       className={`project-scene-media-layer${isBase ? ' is-base' : ''}${isNext ? ' is-next' : ''}`}
       style={{
-        clipPath: isNext ? (videoReady || reduceMotion ? clip : 'inset(100% 0 0 0)') : 'none',
+        clipPath: isNext ? (videoReady || !projectFootage[project.id] || reduceMotion ? clip : 'inset(100% 0 0 0)') : 'none',
         visibility: isBase || isNext ? 'visible' : 'hidden',
         zIndex: isNext ? 2 : 0,
       }}
@@ -257,7 +259,7 @@ export function ProjectExplorer({ locale, onNavigate, projects }: ProjectExplore
           const isBase = index === transitionIndex
           const isNext = index === transitionIndex + 1
           const isPlaying = reduceMotion !== true && (isBase || (isNext && nextVideoPlaying))
-          const showPoster = (isBase || isNext) && (slide.project.id === slides[0]?.project.id || reduceMotion === true)
+          const showPoster = isBase || isNext
           return (
             <ProjectMediaLayer
               isBase={isBase}

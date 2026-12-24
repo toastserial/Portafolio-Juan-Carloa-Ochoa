@@ -1,3 +1,4 @@
+import { resume } from '../../lib/resume'
 import { Download } from 'lucide-react'
 import { Reveal } from '../ui/Reveal'
 import { ScrollLyricsText } from '../effects/ScrollLyricsText'
@@ -5,6 +6,7 @@ import { SmudgeReveal } from '../effects/SmudgeReveal'
 import type { Locale } from '../../types/content'
 
 export function EducationSection({ locale }: { locale: Locale }) {
+  const cv = resume(locale)
   const es = locale === 'es'
 
   return (
@@ -31,8 +33,8 @@ export function EducationSection({ locale }: { locale: Locale }) {
             <span>{es ? 'IDIOMAS' : 'LANGUAGES'}</span>
             <strong>{es ? 'Español · Inglés avanzado' : 'Spanish · Advanced English'}</strong>
           </div>
-          <a className="button-secondary education-cv" download href="/cv-juan-ochoa.pdf">
-            {es ? 'Descargar CV' : 'Download CV'} <Download aria-hidden="true" size={17} />
+          <a className="button-secondary education-cv" download={cv.download} href={cv.href}>
+            {cv.label} <Download aria-hidden="true" size={17} />
           </a>
         </Reveal>
       </div>

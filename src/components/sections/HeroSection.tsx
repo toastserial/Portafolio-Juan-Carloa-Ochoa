@@ -1,3 +1,4 @@
+import { resume } from '../../lib/resume'
 import { ArrowDown, Mail } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa'
@@ -12,6 +13,7 @@ import type { Locale } from '../../types/content'
 const heroSocialOrder = ['linkedin', 'github', 'whatsapp', 'email']
 
 export function HeroSection({ locale }: { locale: Locale }) {
+  const cv = resume(locale)
   const es = locale === 'es'
   const reduceMotion = useReducedMotion()
   const heroRef = useRef<HTMLElement>(null)
@@ -64,7 +66,7 @@ export function HeroSection({ locale }: { locale: Locale }) {
           </nav>
         </div>
 
-        <motion.nav aria-label={es ? 'Redes sociales' : 'Social links'} className="hero-socials" {...entrance(0.4)}>
+        <motion.nav aria-label={es ? 'Redes sociales y CV' : 'Social links and résumé'} className="hero-socials" {...entrance(0.4)}>
           {socialLinks.slice().sort((a, b) => heroSocialOrder.indexOf(a.id) - heroSocialOrder.indexOf(b.id)).map((link) => {
             const Icon = link.id === 'github' ? FaGithub : link.id === 'linkedin' ? FaLinkedin : link.id === 'whatsapp' ? FaWhatsapp : Mail
             const external = link.href.startsWith('http')
@@ -84,6 +86,14 @@ export function HeroSection({ locale }: { locale: Locale }) {
               </a>
             )
           })}
+          <a className="hero-social-link hero-resume" href={cv.href} download={cv.download}
+            aria-label={cv.label} onClick={playClick} onMouseEnter={playHover}>
+            <span aria-hidden="true" className="hero-social-bubble">
+              <span className="resume-mark">CV<ArrowDown size={13} strokeWidth={2.5} /></span>
+              <span className="hero-social-fill" />
+            </span>
+            <span aria-hidden="true" className="hero-social-name"><span>{cv.label}</span></span>
+          </a>
         </motion.nav>
       </div>
     </section>

@@ -9,6 +9,7 @@ import { ProjectGallery3D } from '../components/projects/ProjectGallery3D'
 import { projectFootage } from '../data/projectMedia'
 
 const organizations: Record<string, Record<Locale, string>> = {
+  ...Object.fromEntries(['cargo-3d', 'logistics-planning', 'project-coordination', 'logistics-analytics', 'corporate-access', 'fuel-monitoring', 'workspace-inventory'].map(id => [id, { es: 'Life Couriers', en: 'Life Couriers' }])),
   autolote: { es: 'Universidad Católica de Honduras', en: 'Catholic University of Honduras' },
   'commerce-concept': { es: 'Universidad Católica de Honduras', en: 'Catholic University of Honduras' },
   cendo: { es: 'Aeropuerto Internacional Palmerola', en: 'Palmerola International Airport' },
@@ -17,7 +18,7 @@ const organizations: Record<string, Record<Locale, string>> = {
   radiopharma: { es: 'Life Couriers', en: 'Life Couriers' },
   'power-bi-operational-dashboards': { es: 'Life Couriers', en: 'Life Couriers' },
 }
-const projectNavigationIds = ['autolote', 'commerce-concept', 'cendo', 'skycontrol', 'multilingual-invoice-automation', 'radiopharma', 'power-bi-operational-dashboards', 'portfolio']
+const projectNavigationIds = ['autolote', 'commerce-concept', 'cendo', 'skycontrol', 'multilingual-invoice-automation', 'radiopharma', 'power-bi-operational-dashboards', 'cargo-3d', 'logistics-planning', 'project-coordination', 'logistics-analytics', 'corporate-access', 'fuel-monitoring', 'workspace-inventory', 'inventory-pos', 'portfolio']
 const projectNavigationOrder = projectNavigationIds
   .map((id) => projects.find((item) => item.id === id))
   .filter((item): item is Project => item !== undefined)
@@ -31,7 +32,7 @@ function ProjectHero({ locale, project }: { locale: Locale; project: Project }) 
   if (image) {
     return (
       <div className={`project-detail-hero-image${project.id === 'radiopharma' ? ' is-sensitive' : ''}`}>
-        <img alt={`${project.title[locale]} ${locale === 'es' ? 'captura de pantalla' : 'screenshot'}`} className="project-detail-hero-media" src={image} />
+        <img alt={`${project.title[locale]} ${image.endsWith('.svg') ? locale === 'es' ? 'ilustración' : 'illustration' : locale === 'es' ? 'captura de pantalla' : 'screenshot'}`} className="project-detail-hero-media" src={image} />
       </div>
     )
   }
@@ -202,7 +203,7 @@ export function ProjectDetailPage({ locale, onNavigate, projectId }: { locale: L
         {project.id === 'radiopharma' && reduceMotion && <div aria-hidden="true" className="project-image-safety-mask" />}
         <div aria-hidden="true" className="project-detail-hero-shade" />
         <div className="project-detail-hero-copy">
-          <p className="technical-label">{es ? 'CASO DESTACADO' : 'PROJECT SHOWCASE'}</p>
+          <p className="technical-label">{project.image?.endsWith('.svg') ? es ? 'VISTA ILUSTRATIVA' : 'ILLUSTRATION' : es ? 'CASO DESTACADO' : 'PROJECT SHOWCASE'}</p>
           <h1>{project.title[locale]}</h1>
         </div>
       </section>
@@ -242,7 +243,7 @@ export function ProjectDetailPage({ locale, onNavigate, projectId }: { locale: L
               <p className="technical-label">{es ? 'IMPACTO Y APRENDIZAJES' : 'IMPACT & LESSONS'}</p>
               <h2>{es ? 'Lo que dejó el proyecto.' : 'What the project left behind.'}</h2>
             </header>
-            <div className="project-detail-insight-grid">
+            <div className="project-detail-insight-grid" style={projectInsights.length === 1 ? {maxWidth: '30rem', marginInline: 'auto'} : undefined}>
               {projectInsights.map((item, index) => (
                 <article className="project-detail-insight" key={item.label}>
                   <span>{String(index + 1).padStart(2, '0')}</span>

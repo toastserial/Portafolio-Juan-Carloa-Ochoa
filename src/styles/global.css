@@ -63,7 +63,7 @@ footer {
   z-index: 1;
 }
 
-header {
+.portfolio-header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
@@ -6964,14 +6964,14 @@ canvas {
   .hero-mobile-actions { display: none; }
   .hero-socials {
     position: absolute;
-    right: auto;
+    inset-inline: 0;
     bottom: max(0.85rem, env(safe-area-inset-bottom));
-    left: 50%;
     z-index: 4;
+    width: fit-content;
     flex-direction: row;
     gap: 0.48rem;
-    margin: 0;
-    transform: translateX(-50%);
+    margin-inline: auto;
+    transform: none;
   }
   .hero-social-link { width: 2.55rem; height: 2.55rem; }
   .hero-photo-wash {
@@ -7598,3 +7598,53 @@ canvas {
     line-height: 1.95;
   }
 }
+
+/* Media and the metadata panel stay dark in both themes. */
+.project-detail-hero, .project-detail-meta, .project-detail-project-nav, .project-detail-3d-stage {
+  --color-ink: #fffaf5;
+  --color-muted: #ded9df;
+  --color-line: #68656b;
+  --color-canvas: #111012;
+  --color-accent: #d4aff2;
+  color: var(--color-ink);
+}
+:root[data-theme="light"] :is(.project-detail-hero, .project-detail-meta, .project-detail-project-nav, .project-detail-3d-stage) {
+  --color-accent: #ff887f;
+}
+:root[data-theme="light"] .project-detail-overview { --color-accent: #b01e24; }
+.project-detail-hero-shade { background: linear-gradient(180deg, #07070980, #07070955 30%, #070709bb 66%, #070709e6); }
+.project-detail-hero-copy h1, .project-detail-project-card-copy strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.project-detail-hero-copy h1 { max-width: min(16ch,100%); font-size: clamp(2.4rem,9vw,8.5rem); }
+.project-detail-project-card-shade { background: linear-gradient(#08080a80, #08080ab5 38%, #08080ab5 65%, #08080a99); }
+.project-detail-project-card-copy > span:first-child { color: #fffaf5; font-size: .7rem; }
+.project-detail-project-card-copy strong { max-width: min(16ch,100%); font-size: clamp(1.75rem,4vw,4.5rem); }
+.project-detail-meta span { font-size: .67rem; }
+.project-detail-meta-technologies > div > span { font-size: .7rem; }
+.project-scene { --color-ink: #fffaf5; --color-muted: #ded9df; }
+.project-scene-copy h2 { overflow-wrap: anywhere; text-wrap: balance; }
+@media (max-width: 48rem) {
+  .project-scene-copy h2 { max-width: 100%; font-size: clamp(2rem, 10vw, 4rem); }
+}
+.project-detail-3d-stage .project-gallery3d-hint { top: 5.5rem; }
+@media (max-width: 48rem) {
+  .project-detail-project-card-copy { padding: 1rem; }
+  .project-detail-project-card-copy strong { font-size: clamp(1.7rem,8vw,2.6rem); }
+}
+
+.hero-resume .resume-mark {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  font: 700 1rem/1 "Barlow Condensed", sans-serif;
+}
+.hero-resume .resume-mark svg { width: .8rem; height: .8rem; }
+
+.project-gallery3d-canvas:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -4px; }
+.project-gallery3d-fallback > img { object-fit: contain; object-position: center; }
+
+.single-preview .project-gallery3d-stage { cursor: pointer; }

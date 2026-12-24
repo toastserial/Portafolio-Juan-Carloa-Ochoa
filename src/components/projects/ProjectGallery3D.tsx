@@ -11,6 +11,7 @@ void main() {
   gl_Position = vec4(position, 1.0);
 }`
 
+const curvature = 0.035
 const fragmentShader = `
 precision highp float;
 uniform sampler2D uAtlas;
@@ -39,7 +40,7 @@ void main() {
   vec2 lensCenter = uPointer * 0.1;
   vec2 lensVector = screen - lensCenter;
   float radius = dot(lensVector, lensVector);
-  vec2 warped = lensVector * (1.0 + 0.08 * radius) + lensCenter;
+  vec2 warped = lensVector * (1.0 + ${curvature} * radius) + lensCenter;
 
   // One landscape preview at a time, with the next real screenshot peeking in.
   float cardWidth = min(1.528, aspect * 0.92);
@@ -135,6 +136,10 @@ export function ProjectGallery3D({ activeIndex, fallback, locale, onSelectProjec
     const initialOffset = 0.5 - projects.length * 0.5
     const target = { x: initialOffset, zoom: 1 }
     const current = { x: initialOffset, zoom: 1 }
+    const toggleZoom = () => {
+      // The shader scales sampling coordinates, so smaller values magnify.
+      target.zoom = target.zoom < 1 ? 1 : 0.88
+    }
     const pointer = new THREE.Vector2(0, 0)
     let material: THREE.ShaderMaterial | undefined
     let geometry: THREE.PlaneGeometry | undefined
@@ -155,9 +160,11 @@ export function ProjectGallery3D({ activeIndex, fallback, locale, onSelectProjec
         if (!image) return
         const x = (index % columns) * tileWidth
         const y = Math.floor(index / columns) * tileHeight
-        const scale = Math.max(tileWidth / image.naturalWidth, tileHeight / image.naturalHeight)
+        const scale = Math.min(tileWidth / image.naturalWidth, tileHeight / image.naturalHeight)
         const width = image.naturalWidth * scale
         const height = image.naturalHeight * scale
+        context.fillStyle = '#111012'
+        context.fillRect(x, y, tileWidth, tileHeight)
         context.drawImage(image, x + (tileWidth - width) / 2, y + (tileHeight - height) / 2, width, height)
       })
 
@@ -230,7 +237,7 @@ export function ProjectGallery3D({ activeIndex, fallback, locale, onSelectProjec
       }
       const onPointerMove = (event: PointerEvent) => {
         const bounds = wrap.getBoundingClientRect()
-        pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2)
+        if (!reduceMotion) pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2)
         if (dragging) {
           if (Math.hypot(event.clientX - pointerDownX, event.clientY - pointerDownY) > 7) dragMoved = true
           target.x = clampTrack(target.x - (event.clientX - lastX) / Math.max(bounds.height, 1) * target.zoom / cardWidthFor(bounds))
@@ -242,21 +249,27 @@ export function ProjectGallery3D({ activeIndex, fallback, locale, onSelectProjec
         if (!pointerActive) return
         pointerActive = false
         dragging = false
-        if (dragMoved) return
+        if (dragMoved) {
+          const index = Math.round(target.x - initialOffset)
+          target.x = initialOffset + index
+          onSelectProjectRef.current(index)
+          wake()
+          return
+        }
 
         const bounds = wrap.getBoundingClientRect()
         const u = (event.clientX - bounds.left) / Math.max(bounds.width, 1)
         const v = (event.clientY - bounds.top) / Math.max(bounds.height, 1)
         const aspect = bounds.width / Math.max(bounds.height, 1)
-        const pointerX = u * 2 - 1
-        const pointerY = 1 - v * 2
+        const pointerX = reduceMotion ? 0 : u * 2 - 1
+        const pointerY = reduceMotion ? 0 : 1 - v * 2
         const screenX = (u - 0.5) * aspect
         const screenY = 0.5 - v
         const lensX = pointerX * 0.1
         const lensY = pointerY * 0.1
         const lensDistance = (screenX - lensX) ** 2 + (screenY - lensY) ** 2
-        const warpedX = (screenX - lensX) * (1 + 0.08 * lensDistance) + lensX
-        const warpedY = (screenY - lensY) * (1 + 0.08 * lensDistance) + lensY
+        const warpedX = (screenX - lensX) * (1 + curvature * lensDistance) + lensX
+        const warpedY = (screenY - lensY) * (1 + curvature * lensDistance) + lensY
         const cellWidth = cardWidthFor(bounds)
         const cellHeight = cellWidth * 0.5625
         const gridX = warpedX * current.zoom / cellWidth + projects.length * 0.5 + current.x
@@ -267,9 +280,8 @@ export function ProjectGallery3D({ activeIndex, fallback, locale, onSelectProjec
         const localY = gridY - cellY
         if (cellY !== 0 || cellX < 0 || cellX >= projects.length || localX < 0.012 || localX > 0.988 || localY < 0.018 || localY > 0.982) return
 
-        const zoomed = current.zoom > 1.06
         target.x = clampTrack(cellX + 0.5 - projects.length * 0.5)
-        target.zoom = zoomed ? 1 : 1.12
+        toggleZoom()
         activeIndexRef.current = cellX
         if (material) material.uniforms.uFocus.value = cellX
         onSelectProjectRef.current(cellX)
@@ -285,6 +297,16 @@ export function ProjectGallery3D({ activeIndex, fallback, locale, onSelectProjec
         else wake()
       }
 
+      const onKey = (event: KeyboardEvent) => {
+        if (event.key === 'Enter' || event.key === ' ') toggleZoom()
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          target.x = clampTrack(target.x + (event.key === 'ArrowRight' ? 1 : -1))
+          onSelectProjectRef.current(Math.round(target.x - initialOffset))
+        } else return
+        event.preventDefault()
+        wake()
+      }
+      canvas.addEventListener('keydown', onKey)
       wrap.addEventListener('pointerdown', onPointerDown)
       wrap.addEventListener('pointermove', onPointerMove)
       wrap.addEventListener('pointerup', onPointerUp)
@@ -305,6 +327,7 @@ export function ProjectGallery3D({ activeIndex, fallback, locale, onSelectProjec
       const cleanScene = () => {
         resizeObserver.disconnect()
         visibilityObserver.disconnect()
+        canvas.removeEventListener('keydown', onKey)
         wrap.removeEventListener('pointerdown', onPointerDown)
         wrap.removeEventListener('pointermove', onPointerMove)
         wrap.removeEventListener('pointerup', onPointerUp)
@@ -331,13 +354,17 @@ export function ProjectGallery3D({ activeIndex, fallback, locale, onSelectProjec
     }
   }, [projects, reduceMotion])
 
+  const hint = projects.length > 1
+    ? locale === 'es' ? 'Arrastra o usa las flechas · Pulsa para ampliar' : 'Drag or use arrows · Click to zoom'
+    : locale === 'es' ? 'Pulsa para cambiar el zoom' : 'Tap to toggle zoom'
+
   return (
-    <div className={`project-gallery3d${ready ? ' is-ready' : ''}`}>
+    <div className={`project-gallery3d${projects.length === 1 ? ' single-preview' : ''}${ready ? ' is-ready' : ''}`}>
       <div className="project-gallery3d-stage" ref={wrapRef}>
         <div aria-hidden="true" className="project-gallery3d-fallback">{fallback}</div>
-        <canvas aria-label={locale === 'es' ? 'Previsualizaciones del proyecto; arrastra horizontalmente para explorar' : 'Project previews; drag horizontally to explore'} className="project-gallery3d-canvas" ref={canvasRef} role="img" />
+        <canvas tabIndex={ready ? 0 : -1} aria-label={hint} className="project-gallery3d-canvas" ref={canvasRef} role="button" />
       </div>
-      <p className="project-gallery3d-hint">{locale === 'es' ? '( ARRASTRA PARA EXPLORAR )' : '( DRAG TO EXPLORE )'}</p>
+      {ready && <p className="project-gallery3d-hint">{hint}</p>}
     </div>
   )
 }
